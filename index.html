@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>算法工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#172e44;font:14px/1.6 system-ui,sans-serif}header{background:#132d42;color:white}
+nav,main{width:min(1160px,93%);margin:auto}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{height:68px}nav strong{font-size:18px;letter-spacing:1px}nav svg{vertical-align:middle;margin-right:10px}
+main{padding:28px 0}section{background:white;border:1px solid #dde5ea;border-radius:15px;padding:23px;box-shadow:0 3px 10px #13324b04}
+.grid{display:grid;grid-template-columns:35% 1fr;gap:18px;margin:20px 0}h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:17px}small,.muted{color:#627487;font-size:13px}label{display:block;font-weight:550;margin:16px 0 6px}
+input,select,textarea,button{border:1px solid #ccd8df;background:white;color:inherit;font:inherit;border-radius:8px;padding:9px 12px;width:100%}
+textarea{font:14px/1.7 monospace;resize:vertical;min-height:125px}
+button{width:auto;cursor:pointer;font-weight:550;padding:7px 13px}button:hover{filter:brightness(.94)}button:disabled{opacity:.55}
+.primary{background:#00786d;color:white;border:0;width:100%;margin-top:18px;padding:12px}
+#login{max-width:426px;margin:9vh auto}#login p{margin:12px 0}#logout{background:none;color:#c9dbe5;border-color:#536c7b}
+#msg,#authError{color:#ac3a25}#msg{margin-top:12px}.badge{padding:4px 10px;background:#e4f5f1;color:#116c63;border-radius:6px;font-size:13px}
+canvas{width:100%;height:265px;display:block;margin:20px 0 5px}.legend{display:flex;gap:15px;justify-content:center}.legend span:before{content:"";display:inline-block;width:16px;height:3px;vertical-align:middle;background:#8097ba;margin-right:6px}.legend span+span:before{background:#008476}
+#summary{margin-top:18px;border-top:1px solid #e1e9ec;padding-top:16px}#summary b{font-size:18px;display:block;font-variant-numeric:tabular-nums}
+#rows{max-height:245px;overflow:auto;margin-top:12px}#rows button{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;text-align:left;width:100%;border:none;border-radius:0;border-top:1px solid #eaf0f3;font-weight:400}
+#rows button.current{background:#ebf7f5;color:#00685d}#rows strong{font-weight:550}#rows time{font-size:13px}#rows:empty:before{content:"还没有提交过任务";color:#627487}
+#result{min-width:0}#desc{margin-top:12px}#login h1{font-size:21px}[hidden]{display:none!important}
+@media(max-width:800px){.grid{grid-template-columns:1fr}section{padding:16px}#rows button{grid-template-columns:1fr 1fr 1fr}#rows time{display:none}nav strong{font-size:16px}canvas{height:210px}}
+</style>
+<header><nav><strong><svg width="31" height="31" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#23b6a0"/><path d="M4 17h5l4-10 6 18 4-12 2 4h3" fill="none" stroke="white" stroke-width="2.2"/></svg>算法工作台</strong><div class="row" id="identity" hidden><span id="who"></span><button id="logout">退出</button></div></nav></header>
+<main>
+<section id="login"><h1>连接计算服务</h1><p class="muted">输入服务启动时分配给你的个人访问密钥。</p>
+<form id="access"><input id="key" type="password" required placeholder="访问密钥" aria-label="访问密钥" autocomplete="off"><button class="primary">进入工作台</button></form><p id="authError"></p></section>
+<div id="desk" hidden>
+<div class="row"><h1>信号计算</h1><span id="capacity" class="muted"></span></div>
+<div class="grid"><section><h2>输入参数</h2>
+<form id="compute"><label for="algo">选择算法</label><select id="algo"></select>
+<div id="params"></div><div class="row"><label for="values">输入序列</label><button type="button" id="reset">填入示例</button></div>
+<textarea id="values" required spellcheck="false" aria-describedby="hint"></textarea>
+<small id="hint">用逗号、空格或换行分隔，最多 4096 个数。</small>
+<button class="primary" id="submit">提交计算</button><p id="msg" role="alert"></p></form></section>
+<section id="result"><div class="row"><h2 id="title">序列预览</h2><button id="save" disabled>下载 CSV</button></div>
+<p class="muted" id="desc"></p><canvas id="plot" aria-label="输入与输出序列对比"></canvas>
+<div class="legend"><span>输入</span><span id="outLegend" hidden>输出</span></div>
+<div class="row" id="summary"></div></section></div>
+<section><div class="row"><h2>我的任务</h2><span class="badge">仅本人可见</span></div><div id="rows"></div></section></div></main>
+<script>
+const $=id=>document.getElementById(id), sample='4, 8, 6, 13, 9, 18, 15, 20, 14, 16, 10, 11, 6, 8, 5, 9, 14, 12, 18, 22, 17, 19, 12, 10';
+let token='',models=[],selected='',view=null,seq=0,shown='',timer;
+const labels={done:'已完成',failed:'失败',queued:'排队中',running:'计算中'};
+async function api(path,body){
+ const r=await fetch('/api/'+path,{headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},method:body?'POST':'GET',body:JSON.stringify(body),cache:'no-store'});
+ const data=await r.json();if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'请检查参数范围和数据格式');return data
+}
+$('access').onsubmit=async e=>{
+ e.preventDefault();token=$('key').value.trim();
+ try{const me=await api('me');models=me.algorithms;
+ $('key').value='';$('login').hidden=true;$('desk').hidden=$('identity').hidden=false;
+ $('who').textContent=me.user;$('capacity').textContent='全局并发上限 '+me.slots+' · 每人同时运行 1 个任务';
+ $('algo').replaceChildren(...models.map(m=>new Option(m.title,m.id)));
+ $('values').value=sample;params();refresh()
+ }catch(err){$('authError').textContent=err.message}
+};
+$('logout').onclick=()=>location.reload();
+function params(d={}){
+ $('params').replaceChildren();
+ const fields=models.find(m=>m.id===$('algo').value).fields;
+ for(const [k,f] of Object.entries(fields)){
+ const l=document.createElement('label'),i=document.createElement('input');l.htmlFor=k;l.textContent=f.title;
+ Object.assign(i,{id:k,name:k,type:'number',step:f.type==='integer'?1:'any',min:f.minimum,max:f.maximum,required:true,value:d[k]??f.default});
+ $('params').append(l,i)
+ }preview()
+}
+function values(){const s=$('values').value.trim();return s?s.split(/[，,\s]+/).map(Number):[]}
+function preview(){
+ selected='';shown='';seq++;$('msg').textContent='';const data=values();
+ const valid=data.length&&data.length<=4096&&data.every(v=>Number.isFinite(v)&&Math.abs(v)<=1e12);
+ if(!valid)$('msg').textContent='请输入 1 至 4096 个有限数，绝对值不超过 10¹²';
+ view={input:{values:valid?data:[]}};render();
+ document.querySelectorAll('.current').forEach(b=>b.classList.remove('current'))
+}
+$('algo').onchange=()=>params();$('compute').oninput=e=>{if(e.target!==$('algo'))preview()};
+$('reset').onclick=()=>{$('values').value=sample;params()};
+$('compute').onsubmit=async e=>{
+ e.preventDefault();preview();if(!view.input.values.length)return;
+ const data={algorithm:$('algo').value,values:view.input.values};
+ for(const i of $('params').querySelectorAll('input'))data[i.name]=Number(i.value);
+ $('submit').disabled=true;const v=seq;
+ try{const j=await api('jobs',data);if(v===seq){selected=j.id;refresh()}}
+ catch(err){$('msg').textContent=err.message}finally{$('submit').disabled=false}
+};
+async function refresh(){
+ clearTimeout(timer);const v=seq;
+ try{
+ const jobs=await api('jobs');if(v!==seq)return;
+ $('rows').replaceChildren(...jobs.map(j=>{
+ const b=document.createElement('button');b.className=j.id===selected?'current':'';
+ const parts=[models.find(m=>m.id===j.algorithm).title,'#'+j.id.slice(0,7),labels[j.status],new Date(j.created*1000).toLocaleString('zh-CN')];
+ parts.forEach((s,k)=>{const el=document.createElement(['strong','span','span','time'][k]);el.textContent=s;b.append(el)});
+ b.onclick=()=>{seq++;selected=j.id;shown='';refresh()};return b
+ }));
+ const row=jobs.find(j=>j.id===selected);
+ if(row&&shown!==row.id+row.status){
+ const j=await api('jobs/'+row.id);if(v!==seq)return;
+ $('algo').value=j.input.algorithm;$('values').value=j.input.values.join(', ');params(j.input);
+ selected=j.id;shown=j.id+j.status;view=j;render()
+ }
+ }catch(err){$('msg').textContent=err.message}
+ finally{clearTimeout(timer);timer=setTimeout(refresh,selected&&!view.result&&!view.error?500:4000)}
+}
+function fmt(x){return Number(x.toPrecision(6)).toString()}
+function render(){
+ const x=view.input.values,y=view.result;
+ $('save').disabled=$('outLegend').hidden=!y;
+ $('title').textContent=view.id?'任务 #'+view.id.slice(0,7)+' · '+labels[view.status]:'序列预览';
+ $('desc').textContent=view.error||(view.id?(view.ms!=null?'计算耗时 '+view.ms+' ms':'任务已提交，结果将自动刷新'):$('algo').value==='smooth'?'窗口包含当前点和之前的样本，开头按已有样本求平均。':'输出 = 输入 × 增益 + 偏移量');
+ const items=[['样本数',x.length]];if(y)items.push(['最小值',fmt(Math.min(...y))],['最大值',fmt(Math.max(...y))],['平均值',fmt(y.reduce((a,b)=>a+b,0)/y.length)]);
+ $('summary').replaceChildren(...items.map(([k,v])=>{const a=document.createElement('div'),b=document.createElement('b');a.textContent=k;b.textContent=v;a.append(b);return a}));
+ draw()
+}
+function draw(){
+ if(!view)return;const c=$('plot'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio;
+ c.width=w*d;c.height=h*d;const ctx=c.getContext('2d');ctx.scale(d,d);
+ const a=view.input.values,b=view.result||[];if(!a.length)return;
+ const lo=Math.min(...a,...b),hi=Math.max(...a,...b),pad=(hi-lo)*.1||1;
+ const left=Math.min(w*.3,83),x=i=>left+(w-left-16)*(a.length===1?.5:i/(a.length-1)),y=v=>12+(h-42)*(hi+pad-v)/(hi-lo+2*pad);
+ ctx.font='11px system-ui';ctx.fillStyle='#607589';ctx.strokeStyle='#e3e9ef';ctx.textAlign='right';
+ for(let i=0;i<5;i++){const t=hi+pad-i*(hi-lo+2*pad)/4;ctx.fillText(fmt(t),left-9,y(t)+4,left-10);ctx.beginPath();ctx.moveTo(left,y(t));ctx.lineTo(w-10,y(t));ctx.stroke()}
+ ctx.textAlign='center';for(let i=0;i<Math.min(6,a.length);i++){let k=Math.round(i*(a.length-1)/Math.max(1,Math.min(5,a.length-1)));ctx.fillText(k+1,x(k),h-6)}
+ for(const [arr,color] of [[a,'#8097ba'],[b,'#008476']]){
+ ctx.lineWidth=2.3;ctx.strokeStyle=ctx.fillStyle=color;ctx.beginPath();arr.forEach((v,i)=>ctx.lineTo(x(i),y(v)));ctx.stroke();
+ if(arr.length<=50)arr.forEach((v,i)=>{ctx.beginPath();ctx.arc(x(i),y(v),3,0,2*Math.PI);ctx.fill()})
+ }}
+window.onresize=draw;
+$('save').onclick=()=>{
+ const csv='index,input,output\n'+view.result.map((n,i)=>[i+1,view.input.values[i],n].join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=view.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+</script></html>

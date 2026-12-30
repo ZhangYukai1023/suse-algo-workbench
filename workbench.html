@@ -1,0 +1,2187 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>图像计算工作台 · 离线演示</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #1b2c41;
+      background: #eef2f6;
+      font:
+        14px/1.5 system-ui,
+        "PingFang SC",
+        "Microsoft YaHei",
+        sans-serif;
+      --accent: #007d72;
+      --soft: #e5f5f1;
+      --line: #dfe5ec;
+      --muted: #64768b;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid #d5dee6;
+      border-radius: 7px;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      padding: 7px 12px;
+      font-weight: 500;
+    }
+    button:hover:not(:disabled) {
+      background: #edf5f6;
+      border-color: #99c9c4;
+    }
+    button:disabled {
+      cursor: default;
+      opacity: 0.43;
+    }
+    button.flat {
+      padding: 6px;
+      border-color: transparent;
+      background: none;
+    }
+    button.active,
+    .flat.active {
+      color: #006c63;
+      background: var(--soft);
+      border-color: transparent;
+    }
+    button.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    button.primary:hover:not(:disabled) {
+      background: #00675e;
+    }
+    svg {
+      width: 17px;
+      height: 17px;
+      display: inline-block;
+      flex: none;
+      vertical-align: middle;
+    }
+    input {
+      min-width: 0;
+      accent-color: var(--accent);
+    }
+    input[type="number"],
+    input[type="text"] {
+      border: 1px solid #d7dfe7;
+      background: #fbfcfd;
+      border-radius: 6px;
+      padding: 5px 7px;
+      max-width: 100%;
+      font:
+        13px ui-monospace,
+        Menlo,
+        monospace;
+    }
+    input[type="number"] {
+      width: 78px;
+      text-align: right;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #12a598;
+      outline-offset: 1px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .row,
+    .bar,
+    header,
+    nav,
+    .tabs,
+    .h,
+    .tool {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .bar,
+    header,
+    .h {
+      justify-content: space-between;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 18px;
+      letter-spacing: 0.5px;
+    }
+    h2 {
+      font-size: 15px;
+    }
+    h3 {
+      font-size: 13px;
+    }
+    .num,
+    code {
+      font:
+        13px ui-monospace,
+        "SFMono-Regular",
+        Menlo,
+        monospace;
+    }
+    .muted,
+    small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    header {
+      background: #12273e;
+      color: white;
+      min-height: 62px;
+      padding: 10px 2%;
+      gap: 15px;
+    }
+    header .logo {
+      width: 32px;
+      height: 32px;
+      background: #12a193;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+    }
+    header .logo svg {
+      width: 23px;
+      height: 23px;
+    }
+    header .row {
+      gap: 11px;
+    }
+    header button {
+      background: #20384f;
+      border-color: #405469;
+      color: #f3f8ff;
+      font-size: 13px;
+    }
+    header button:hover:not(:disabled) {
+      background: #365470;
+    }
+    header button.primary {
+      background: #09877a;
+      border-color: #0a9588;
+    }
+    #name {
+      color: #e0eaf3;
+      background: none;
+      font: 14px system-ui;
+      border: 1px solid transparent;
+      width: 174px;
+    }
+    #name:hover {
+      border-color: #7c90a3;
+    }
+    .sep {
+      height: 19px;
+      width: 1px;
+      background: var(--line);
+      margin: 0 4px;
+    }
+    header .sep {
+      background: #405569;
+      margin: 0 7px;
+    }
+    header .tag {
+      background: #27435a;
+      color: #bce6e2;
+    }
+    .tag {
+      display: inline-flex;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: #eff3f7;
+      color: #65758b;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .green {
+      color: #067968;
+      background: var(--soft);
+    }
+    .gold {
+      background: #fff4df;
+      color: #976013;
+    }
+    main {
+      width: 97%;
+      max-width: 1700px;
+      margin: 16px auto 24px;
+    }
+    .panel,
+    nav {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 4px #1c304305;
+    }
+    nav {
+      padding: 13px 2.3%;
+      gap: 10px;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    nav button {
+      padding: 5px 10px;
+      gap: 12px;
+      border-color: transparent;
+      text-align: left;
+      background: none;
+    }
+    nav .rail {
+      height: 1px;
+      flex: 1;
+      background: #d7e0e8;
+    }
+    nav i {
+      display: grid;
+      place-items: center;
+      font: 600 15px system-ui;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      background: #eef2f6;
+      color: #476079;
+    }
+    nav b {
+      display: block;
+      font-size: 14px;
+    }
+    nav small {
+      display: block;
+      margin-top: 2px;
+    }
+    nav .current i {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 0 4px #dbf3ee;
+    }
+    nav .current b,
+    nav .current small {
+      color: var(--accent);
+    }
+    nav .ok i {
+      background: #dcf4ef;
+      color: var(--accent);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 202px minmax(0, 1fr) 284px;
+      gap: 14px;
+      align-items: start;
+    }
+    .h {
+      height: 48px;
+      border-bottom: 1px solid var(--line);
+      padding: 0 15px;
+      flex-shrink: 0;
+    }
+    .h .row {
+      gap: 6px;
+    }
+    .sidebar {
+      display: grid;
+      gap: 14px;
+    }
+    .group {
+      padding: 12px 14px;
+    }
+    .group + .group {
+      border-top: 1px solid var(--line);
+    }
+    .tree {
+      display: grid;
+      gap: 4px;
+    }
+    .tree button {
+      justify-content: start;
+      white-space: normal;
+      font-size: 13px;
+      gap: 8px;
+      text-align: left;
+      border: 0;
+      background: none;
+      padding: 8px 9px;
+    }
+    .tree button.active {
+      background: var(--soft);
+    }
+    .tree h3 {
+      margin: 2px 0 4px;
+      color: #607187;
+    }
+    .tree .sub {
+      margin-left: 8px;
+    }
+    .file {
+      margin: 6px 0 10px;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+    }
+    .layer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 6px 0;
+    }
+    .layer input {
+      margin: 0;
+      width: 15px;
+      height: 15px;
+    }
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-left: auto;
+    }
+    .help {
+      background: #f8fafc;
+      padding: 15px;
+      line-height: 1.8;
+      font-size: 13px;
+      color: #536980;
+    }
+    .help h3 {
+      color: #264459;
+      margin-bottom: 5px;
+    }
+    .help p + p {
+      margin-top: 7px;
+    }
+    .center {
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+    }
+    .imagebar {
+      padding: 8px 10px;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .switch {
+      border: 1px solid #dfe6eb;
+      border-radius: 7px;
+      display: flex;
+      padding: 2px;
+      background: #f6f8fa;
+    }
+    .switch button {
+      border: 0;
+      padding: 4px 12px;
+      color: #52647a;
+      background: transparent;
+      font-size: 13px;
+      border-radius: 5px;
+    }
+    .switch button.active {
+      background: #fff;
+      color: #00796b;
+      box-shadow: 0 1px 4px #14283d20;
+      font-weight: 600;
+    }
+    .tool {
+      gap: 2px;
+    }
+    .tool button {
+      height: 30px;
+    }
+    #viewport {
+      background: #101a26;
+      position: relative;
+      overflow: hidden;
+      height: clamp(332px, 45vh, 650px);
+      user-select: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .overlay {
+      position: absolute;
+      pointer-events: none;
+      top: 12px;
+      left: 12px;
+      background: #101e30d9;
+      color: #edf5ff;
+      padding: 5px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      letter-spacing: 0.3px;
+    }
+    .hud {
+      background: #1a2b3d;
+      color: #c4d3df;
+      padding: 8px 14px;
+      font-size: 12px;
+    }
+    .hud .num {
+      font-size: 12px;
+    }
+    .hud .row {
+      gap: 18px;
+    }
+    .tabs {
+      gap: 18px;
+      border-bottom: 1px solid var(--line);
+      padding: 0 15px;
+    }
+    .tabs button {
+      padding: 11px 0;
+      border: 0;
+      border-radius: 0;
+      border-bottom: 2px solid transparent;
+      background: none;
+      font-size: 13px;
+    }
+    .tabs .active {
+      color: var(--accent);
+      background: none;
+      border-bottom-color: var(--accent);
+    }
+    #sheet {
+      max-height: 226px;
+      overflow: auto;
+      min-height: 130px;
+    }
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      text-align: center;
+      font-size: 13px;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #ebeff3;
+      padding: 5px 10px;
+      height: 34px;
+    }
+    th {
+      background: #f6f8fa;
+      color: #56697c;
+      font-weight: 500;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      white-space: nowrap;
+    }
+    tr.sel td {
+      background: #eaf9f6;
+    }
+    td button.flat {
+      padding: 3px;
+    }
+    td input[type="number"] {
+      width: 92px;
+      background: white;
+      text-align: center;
+      padding: 4px;
+    }
+    #sheet .px td {
+      padding: 3px;
+    }
+    #sheet .px input {
+      width: 58px;
+      appearance: textfield;
+    }
+    #sheet .px input::-webkit-inner-spin-button {
+      appearance: none;
+    }
+    #sheet .hit {
+      background: #d9f2ea;
+    }
+    #note {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-top: 1px solid var(--line);
+    }
+    .pad {
+      padding: 12px 15px;
+    }
+    .wide {
+      width: 100%;
+    }
+    #fields {
+      padding: 0 15px;
+    }
+    details {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0;
+    }
+    summary {
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #42566b;
+    }
+    summary::marker {
+      color: #74889e;
+    }
+    .field {
+      margin: 11px 0 6px;
+      font-size: 13px;
+    }
+    .field input[type="number"] {
+      background: white;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 5px;
+      margin: 6px 0 11px;
+      cursor: pointer;
+    }
+    #guide {
+      padding: 12px 15px;
+      color: #5b7084;
+      font-size: 13px;
+      line-height: 1.65;
+      background: #f6f9fc;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 11px;
+    }
+    .metrics > div {
+      padding: 10px 9px;
+      background: #f2f6f9;
+      border-radius: 7px;
+    }
+    .metrics b {
+      font:
+        600 18px/1.7 ui-monospace,
+        Menlo,
+        monospace;
+      display: block;
+    }
+    .actions {
+      display: grid;
+      gap: 9px;
+      padding: 14px 15px;
+      border-top: 1px solid var(--line);
+    }
+    .actions button {
+      height: 39px;
+    }
+    .actions small {
+      text-align: center;
+    }
+    .actions .muted {
+      line-height: 1.6;
+    }
+    #status {
+      background: #edfaf6;
+      color: #14685a;
+      border-radius: 6px;
+      padding: 9px 10px;
+      font-size: 13px;
+    }
+    #status.warn {
+      background: #fff5e5;
+      color: #825810;
+    }
+    #toast {
+      position: fixed;
+      z-index: 5;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 90vw;
+      padding: 11px 20px;
+      border-radius: 8px;
+      background: #14293f;
+      color: white;
+      box-shadow: 0 5px 24px #09192d33;
+    }
+    @media (max-width: 1170px) {
+      .layout {
+        grid-template-columns: 178px minmax(0, 1fr) 250px;
+        gap: 10px;
+      }
+      header {
+        flex-wrap: wrap;
+      }
+      .imagebar {
+        padding: 8px;
+      }
+      header .tag,
+      #hintSave {
+        display: none;
+      }
+      .group {
+        padding: 10px;
+      }
+      .tool .flat {
+        padding: 4px;
+      }
+      nav {
+        padding: 10px;
+      }
+      .switch button {
+        padding: 5px 9px;
+      }
+    }
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr) 247px;
+      }
+      .sidebar {
+        grid-area: 2/1 / auto/-1;
+        grid-template-columns: 1fr 1fr;
+      }
+      .sidebar > section:first-child {
+        display: flex;
+        flex-wrap: wrap;
+      }
+      .sidebar .h {
+        width: 100%;
+      }
+      nav button {
+        gap: 8px;
+      }
+      nav .rail {
+        display: none;
+      }
+      header .row {
+        gap: 6px;
+      }
+    }
+    @media (max-width: 730px) {
+      .layout {
+        display: flex;
+        flex-direction: column;
+      }
+      .layout > * {
+        width: 100%;
+      }
+      .sidebar {
+        order: 3;
+        display: block;
+      }
+      .sidebar .panel {
+        margin-top: 10px;
+      }
+      nav {
+        padding: 6px 3px;
+        gap: 0;
+      }
+      nav button {
+        flex-direction: column;
+        padding: 5px 3px;
+        gap: 4px;
+      }
+      nav b {
+        font-size: 13px;
+      }
+      nav small {
+        font-size: 10px;
+      }
+      header .row {
+        flex-wrap: wrap;
+      }
+      header button {
+        padding: 6px 9px;
+      }
+      #name {
+        width: 135px;
+      }
+      h1 {
+        font-size: 15px;
+      }
+      .tabs {
+        gap: 12px;
+        padding: 0 9px;
+      }
+      .tabs button {
+        font-size: 12px;
+      }
+      .hud .row {
+        gap: 7px;
+      }
+      .hud {
+        padding: 8px;
+        font-size: 11px;
+      }
+      .hud .num {
+        font-size: 10px;
+      }
+      #viewport {
+        height: 310px;
+      }
+      td,
+      th {
+        padding: 4px;
+      }
+      #sheet td input[type="number"] {
+        width: 64px;
+      }
+      .imagebar {
+        justify-content: center;
+      }
+      .center {
+        gap: 8px;
+      }
+      main {
+        margin-top: 8px;
+      }
+      nav {
+        margin-bottom: 8px;
+      }
+    }
+
+    nav button:disabled {
+      opacity: 0.75;
+    }
+    @media (min-width: 731px) and (max-height: 910px) {
+      main {
+        margin-top: 10px;
+      }
+      nav {
+        padding-top: 7px;
+        padding-bottom: 7px;
+        margin-bottom: 10px;
+      }
+      header {
+        min-height: 54px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+      .layout > aside:last-child .h {
+        height: 42px;
+      }
+      #guide {
+        padding: 9px 14px;
+        font-size: 12px;
+      }
+      #fields details {
+        padding: 8px 0;
+      }
+      .field {
+        margin: 7px 0 4px;
+      }
+      input[type="range"] {
+        margin: 4px 0 6px;
+      }
+      .pad {
+        padding: 8px 15px;
+      }
+      .metrics {
+        margin-top: 5px;
+        gap: 6px;
+      }
+      .metrics > div {
+        padding: 5px 9px;
+      }
+      .metrics b {
+        font-size: 16px;
+        line-height: 1.35;
+      }
+      .actions {
+        padding: 10px 14px;
+        gap: 7px;
+      }
+      .actions button {
+        height: 35px;
+      }
+      #status {
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+    }
+    @media (min-width: 731px) and (max-height: 800px) {
+      #guide {
+        line-height: 1.45;
+      }
+      #fields details {
+        padding: 5px 0;
+      }
+      .actions {
+        gap: 5px;
+      }
+      .actions button {
+        height: 32px;
+      }
+      .metrics > div {
+        display: flex;
+        flex-direction: column;
+        padding: 4px 7px;
+      }
+    }
+  </style>
+  <header>
+    <div class="row">
+      <span class="logo" data-i="logo"></span>
+      <h1>图像计算工作台</h1>
+      <span class="sep"></span> <input type="text" id="name" aria-label="工程名称" maxlength="48" /><span
+        class="tag"
+        >离线演示</span
+      >
+    </div>
+    <div class="row">
+      <small id="hintSave" style="color: #b8cada"></small> <button id="sample" data-i="reset">重置示例</button
+      ><button id="open" data-i="folder">打开工程</button>
+      <button id="save" class="primary" data-i="save">保存工程</button>
+    </div>
+    <input type="file" id="projectFile" accept=".json" hidden /><input
+      type="file"
+      id="photo"
+      accept="image/png,image/jpeg"
+      hidden
+    />
+  </header>
+  <main>
+    <nav id="flow" aria-label="计算步骤"></nav>
+    <div class="layout">
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="h">
+            <h2>数据资源</h2>
+            <button id="upload" class="flat" title="导入 PNG 或 JPEG，创建新工程" data-i="upload"></button>
+          </div>
+          <div class="group">
+            <h3 class="row" data-i="image">原始图像</h3>
+            <p id="file" class="file"></p>
+            <small>640 × 400 · 8 位灰度</small>
+          </div>
+          <div class="group tree">
+            <h3 id="source"></h3>
+            <button id="dataInput" data-i="grid">输入矩阵</button>
+            <button id="dataROI" data-i="polygon">多边形区域</button>
+            <h3 id="outName" style="margin-top: 8px"></h3>
+            <button id="dataResult" data-i="result">计算结果</button>
+            <button id="dataHistory" data-i="history">运行历史</button>
+          </div>
+          <div class="group">
+            <h3 style="margin-bottom: 4px">显示图层</h3>
+            <label class="layer"
+              ><input type="checkbox" id="showROI" checked />感兴趣区 ROI<i
+                class="swatch"
+                style="background: #11c8b4"
+              ></i
+            ></label>
+            <label class="layer"
+              ><input type="checkbox" id="showMask" checked />缺陷标记<i
+                class="swatch"
+                style="background: #ff8968"
+              ></i
+            ></label>
+            <label class="layer"><input type="checkbox" id="showGrid" />像素网格 <small>放大后</small></label>
+          </div>
+        </section>
+        <section class="panel help">
+          <h3 class="row" data-i="info">操作提示</h3>
+          <p>拖动顶点调整区域，点击图像查看像素。滚轮缩放，按住空格拖动平移。</p>
+          <p>选中「绘制」后逐点点击，双击或按回车闭合。按 Esc 取消。</p>
+          <p>演示在本地计算。导入图片会缩放为 640 × 400 的灰度图，请先保存当前工程。</p>
+        </section>
+      </aside>
+      <div class="center">
+        <section class="panel">
+          <div class="bar imagebar">
+            <div class="switch" id="views">
+              <button data-v="in">输入</button><button data-v="out">输出</button
+              ><button data-v="both">对比</button>
+            </div>
+            <div class="tool">
+              <button class="flat" id="pick" data-i="cursor" title="选择或拖动顶点"></button>
+              <button class="flat" id="move" data-i="move" title="平移画布"></button>
+              <button class="flat" id="draw" data-i="polygon" title="绘制新多边形">绘制</button>
+              <span class="sep"></span><button class="flat" id="undo" data-i="undo" title="撤销"></button
+              ><button class="flat" id="redo" data-i="redo" title="重做"></button> <span class="sep"></span
+              ><button class="flat" id="minus" data-i="minus" title="缩小"></button
+              ><small class="num" id="zoom"></small
+              ><button class="flat" id="plus" data-i="plus" title="放大"></button
+              ><button class="flat" id="fit" data-i="fit" title="适应窗口"></button>
+            </div>
+          </div>
+          <div id="viewport">
+            <canvas id="board" aria-label="灰度图与可拖动的多边形"></canvas
+            ><span id="caption" class="overlay"></span>
+          </div>
+          <div class="bar hud">
+            <div class="row num" id="position"></div>
+            <span id="toolText"></span>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="tabs" id="tabs">
+            <button data-tab="points">顶点坐标</button><button data-tab="pixels">输入矩阵</button
+            ><button data-tab="stats">结果明细</button><button data-tab="runs">运行历史</button>
+          </div>
+          <div id="sheet"></div>
+          <div id="note"></div>
+        </section>
+      </div>
+      <aside class="panel">
+        <div class="h">
+          <h2 id="stage"></h2>
+          <span class="tag" id="state"></span>
+        </div>
+        <div id="guide"></div>
+        <div id="fields"></div>
+        <div class="pad">
+          <div class="bar">
+            <h3>本步结果</h3>
+            <button id="csv" class="flat muted" data-i="download">CSV</button>
+          </div>
+          <div class="metrics" id="metrics"></div>
+        </div>
+        <div class="actions">
+          <p id="status" role="status"></p>
+          <button id="run" data-i="run">执行计算</button>
+          <button id="confirm" class="primary"></button>
+          <button id="restore" class="flat muted" data-i="reset">恢复本步初始输入</button>
+          <small>浏览器模拟运算 · 未连接 SUSE</small>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <div id="toast" hidden role="status"></div>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const icons = {
+      logo: "M3 8l9-5 9 5-9 5z M3 12l9 5 9-5 M3 16l9 5 9-5",
+      save: "M4 3h13l4 4v14H3V3z M8 3v6h8V3 M7 21v-8h10v8",
+      folder: "M3 19V5h7l2 3h9v11z M3 19l3-8h16l-2 8z",
+      reset: "M3 5v6h6 M4 10a8 8 0 1 1 1 7",
+      upload: "M12 16V3m-5 5 5-5 5 5 M4 15v6h16v-6",
+      download: "M12 3v13m-5-5 5 5 5-5 M4 17v4h16v-4",
+      image: "M3 3h18v18H3z M3 17l6-6 5 5 3-3 4 4 M16 7h.1v.1H16z",
+      grid: "M3 3h18v18H3z M3 9h18M3 15h18M9 3v18M15 3v18",
+      polygon: "M5 6l9-3 7 10-10 8-8-7z M3 4h4v4H3z M12 1h4v4h-4z M19 11h4v4h-4z M9 19h4v4H9z M1 12h4v4H1z",
+      result: "M4 3v18h17 M8 16v-4m5 4V6m5 10V9",
+      history: "M3 4v6h6 M4 10a8.5 8.5 0 1 1 1 7 M12 7v6l3 2",
+      info: "M12 3a9 9 0 1 1-.01 0 M12 11v5m0-9v.1",
+      cursor: "M4 3l5 18 3-8 9-3z",
+      move: "M12 2v20M2 12h20 M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3",
+      undo: "M4 10h10a6 6 0 0 1 0 12 M9 5l-5 5 5 5",
+      redo: "M20 10H10a6 6 0 0 0 0 12m5-17 5 5-5 5",
+      minus: "M5 12h14",
+      plus: "M5 12h14M12 5v14",
+      fit: "M3 9V3h6M15 3h6v6M3 15v6h6M15 21h6v-6",
+      run: "M6 3l14 9-14 9z",
+      check: "M4 12l5 5L20 6",
+      next: "M4 12h16m-6-6 6 6-6 6",
+      del: "M5 5l14 14M5 19 19 5",
+    };
+    function icon(k) {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+        icons[k] +
+        '"/></svg>'
+      );
+    }
+    document.querySelectorAll("[data-i]").forEach((e) => {
+      e.insertAdjacentHTML("afterbegin", icon(e.dataset.i));
+      if (e.title) e.setAttribute("aria-label", e.title);
+    });
+    const W = 640,
+      H = 400,
+      N = W * H,
+      clamp = (n, l, h) => Math.min(h, Math.max(l, n)),
+      copy = (o) => JSON.parse(JSON.stringify(o));
+    const names = ["灰度校正", "区域分割", "缺陷筛选", "统计评估"];
+    const defs = [
+      [
+        ["对比度", 0.5, 2, 0.05, 1.15],
+        ["亮度偏移", -64, 64, 1, 5],
+      ],
+      [
+        ["灰度阈值", 10, 210, 1, 72],
+        ["边缘留白 (px)", 0, 25, 1, 2],
+      ],
+      [
+        ["最小面积 (px²)", 1, 300, 1, 18],
+        ["最大面积 (px²)", 300, 10000, 10, 2500],
+      ],
+      [
+        ["允许数量", 0, 100, 1, 8],
+        ["允许占比 (%)", 0, 10, 0.05, 1.5],
+      ],
+    ];
+    const guides = [
+      "拖动青色顶点设置检测范围。仅区域内的灰度参与校正，执行后可对比原图。",
+      "从校正图中提取暗斑。点击图像检查灰度，在输入矩阵中可修正局部像素。",
+      "按面积筛选四邻域连通块。可在输入矩阵中用 0 擦除、255 补回候选像素。",
+      "按数量及缺陷像素占区域的比例评估。结果仅用于演示，可导出明细。",
+    ];
+    const originalROI = [
+      [92, 98],
+      [353, 47],
+      [551, 95],
+      [583, 268],
+      [401, 350],
+      [136, 324],
+      [58, 214],
+    ];
+    function texture() {
+      const c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      const t = c.getContext("2d"),
+        im = t.createImageData(W, H);
+      let seed = 23;
+      const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+      for (let y = 0; y < H; y++) {
+        let line = rnd() * 6;
+        for (let x = 0; x < W; x++) {
+          const f = y + x * 0.14 + Math.sin(x / 70) * 0.6,
+            v =
+              150 +
+              17 * Math.sin(x * 0.019 + y * 0.008) +
+              13 * Math.cos(f * 0.041) +
+              4 * Math.cos(f * 2.1) +
+              6 * Math.sin(f * 0.75) +
+              6 * Math.sin(x * 0.085 + y * 0.06) +
+              line +
+              32 * (rnd() - 0.5) +
+              28 * (rnd() - 0.5) -
+              0.00024 * ((x - 320) ** 2 + (y - 200) ** 2);
+          const i = (x + y * W) * 4;
+          im.data[i] = im.data[i + 1] = im.data[i + 2] = v;
+          im.data[i + 3] = 255;
+        }
+      }
+      t.putImageData(im, 0, 0);
+      for (let k = 0; k < 310; k++) {
+        const x = rnd() * W,
+          y = rnd() * H,
+          len = 4 + rnd() * 240;
+        t.strokeStyle = rnd() > 0.5 ? "#ffffff28" : "#00000031";
+        t.lineWidth = 0.3 + rnd();
+        t.beginPath();
+        t.moveTo(x, y);
+        t.lineTo(x + len, y - len * (0.12 + 0.035 * rnd()));
+        t.stroke();
+      }
+      for (const [x, y, r] of [
+        [181, 159, 12],
+        [199, 173, 5],
+        [253, 249, 7],
+        [443, 149, 17],
+        [430, 128, 5],
+        [325, 102, 4],
+        [391, 276, 12],
+        [470, 285, 8],
+        [501, 196, 4],
+        [153, 264, 3],
+        [290, 188, 5],
+        [340, 216, 4],
+        [65, 69, 12],
+        [590, 341, 14],
+        ...Array.from({ length: 100 }, () => [rnd() * W, rnd() * H, rnd() * 2.1]),
+      ]) {
+        t.save();
+        t.translate(x, y);
+        t.rotate(rnd() * 3);
+        t.scale(1.1, 0.65 + rnd() * 0.35);
+        const g = t.createRadialGradient(0, 0, 0, 0, 0, r * 1.7);
+        for (const [s, v] of [
+          [0, "#111111"],
+          [0.38, "#292929"],
+          [0.55, "#535353"],
+          [0.68, "#eaeaeacd"],
+          [1, "#ffffff00"],
+        ])
+          g.addColorStop(s, v);
+        t.fillStyle = g;
+        t.beginPath();
+        t.arc(0, 0, r * 1.7, 0, Math.PI * 2);
+        t.fill();
+        t.restore();
+      }
+      const d = t.getImageData(0, 0, W, H).data;
+      return Uint8Array.from({ length: N }, (_, i) => d[i * 4]);
+    }
+    function pack(bytes) {
+      let s = "";
+      for (let i = 0; i < N; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      return btoa(s);
+    }
+    function unpack(s) {
+      return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+    }
+    function maskFor(pts) {
+      const a = new Uint8Array(N);
+      for (let y = 0; y < H; y++) {
+        let cross = [];
+        pts.forEach(([x1, y1], j) => {
+          const [x2, y2] = pts[(j + 1) % pts.length];
+          if (y1 > y != y2 > y) cross.push(x1 + ((y - y1) * (x2 - x1)) / (y2 - y1));
+        });
+        cross.sort((a, b) => a - b);
+        for (let j = 0; j + 1 < cross.length; j += 2)
+          a.fill(1, y * W + Math.ceil(cross[j]), y * W + Math.ceil(cross[j + 1]));
+      }
+      return a;
+    }
+    function components(mask, lo = 1, hi = N) {
+      const seen = new Uint8Array(N),
+        queue = new Int32Array(N),
+        data = new Uint8Array(N),
+        boxes = [];
+      for (let i = 0; i < N; i++)
+        if (mask[i] && !seen[i]) {
+          let left = W,
+            right = 0,
+            originY = H,
+            bottom = 0,
+            n = 1;
+          queue[0] = i;
+          seen[i] = 1;
+          for (let p = 0; p < n; p++) {
+            const k = queue[p],
+              x = k % W,
+              y = (k / W) | 0;
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+            originY = Math.min(originY, y);
+            bottom = Math.max(bottom, y);
+            for (const j of [x ? k - 1 : -1, x < W - 1 ? k + 1 : -1, k - W, k + W])
+              if (mask[j] && !seen[j]) {
+                queue[n++] = j;
+                seen[j] = 1;
+              }
+          }
+          if (n >= lo && n <= hi) {
+            for (let j = 0; j < n; j++) data[queue[j]] = 255;
+            boxes.push([left, originY, right, bottom, n]);
+          }
+        }
+      return { data, boxes: boxes.sort((a, b) => b[4] - a[4]) };
+    }
+    function calc(s, cfg, input) {
+      const roi = maskFor(cfg.pts),
+        [a, b] = cfg.p;
+      let data = new Uint8Array(N),
+        boxes = [],
+        size = 0,
+        total = 0,
+        max = 0,
+        min = 255;
+      for (let i = 0; i < N; i++) {
+        if (!roi[i]) {
+          if (!s) data[i] = input[i];
+          continue;
+        }
+        size++;
+        if (!s) data[i] = clamp(Math.round((input[i] - 128) * a + 128 + b), 0, 255);
+        else if (s === 1) {
+          if (input[i] > a) continue;
+          let keep = true;
+          for (let j = 1; j <= b; j++)
+            if (
+              !roi[i - j] ||
+              !roi[i + j] ||
+              !roi[i - j * W] ||
+              !roi[i + j * W] ||
+              i % W < j ||
+              (i % W) + j >= W
+            ) {
+              keep = false;
+              break;
+            }
+          data[i] = keep ? 255 : 0;
+        } else data[i] = input[i];
+      }
+      if (!size) throw Error("多边形内没有像素，请调整顶点");
+      if (s >= 1) ({ data, boxes } = components(data, s === 2 ? a : 1, s === 2 ? b : N));
+      for (let i = 0; i < N; i++)
+        if (roi[i]) {
+          total += data[i];
+          max = Math.max(max, data[i]);
+          min = Math.min(min, data[i]);
+        }
+      const ratio = (100 * total) / 255 / size;
+      const metrics = !s
+        ? [
+            ["平均灰度", (total / size).toFixed(2)],
+            ["区域像素", size],
+            ["最小灰度", min],
+            ["最大灰度", max],
+          ]
+        : [
+            ["缺陷数量", boxes.length],
+            ["面积占比", ratio.toFixed(3) + "%"],
+            ["缺陷像素", total / 255],
+            s === 3
+              ? ["评估结果", boxes.length <= a && ratio <= b ? "通过" : "超限"]
+              : ["最大面积", boxes[0]?.[4] || 0],
+          ];
+      return { data, boxes, metrics };
+    }
+    const KEY = "suse-workbench-v1";
+    let doc,
+      raw,
+      cache = new Map(),
+      back = [],
+      forward = [],
+      tab = "points",
+      view = "out",
+      tool = "pick",
+      active = 0,
+      cx = 181,
+      cy = 159,
+      timeout;
+    const st = () => doc.steps[doc.s],
+      cfg = () => st().cfg,
+      rec = (id) => doc.runs[id - 1],
+      parentId = (s) => (s ? doc.steps[s - 1].run : 0);
+    function blank(s, pts) {
+      return {
+        cfg: { p: defs[s].map((d) => d[4]), pts: copy(pts), patch: {} },
+        run: 0,
+        confirmed: false,
+        stale: false,
+      };
+    }
+    function fresh(data = texture(), file = "合金表面 · 样例 01") {
+      raw = data;
+      doc = {
+        format: "suse-demo-1",
+        name: "表面检测 · 工程 01",
+        file,
+        image: pack(raw),
+        steps: names.map((_, i) => blank(i, originalROI)),
+        s: 0,
+        runs: [],
+      };
+      cache.clear();
+      back = [];
+      forward = [];
+      active = 0;
+      cx = 181;
+      cy = 159;
+      tab = "points";
+      view = "out";
+      execute(false);
+    }
+    function inputFor(s, c, parentId) {
+      const src = parentId ? result(parentId).data : raw;
+      if (!Object.keys(c.patch).length) return src;
+      const adjusted = src.slice();
+      for (const [k, v] of Object.entries(c.patch)) adjusted[k] = v;
+      return adjusted;
+    }
+    function result(id) {
+      if (!id) return null;
+      if (!cache.has(id)) {
+        const r = rec(id);
+        cache.set(id, calc(r.s, r.cfg, inputFor(r.s, r.cfg, r.parent)));
+      }
+      return cache.get(id);
+    }
+    function toast(t) {
+      $("toast").textContent = t;
+      $("toast").hidden = false;
+      clearTimeout(timeout);
+      timeout = setTimeout(() => ($("toast").hidden = true), 3400);
+    }
+    function store() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(doc));
+        $("hintSave").textContent = "已暂存至本机";
+      } catch {
+        $("hintSave").textContent = "请下载工程保存";
+      }
+    }
+    function checkpoint() {
+      back.push(copy({ steps: doc.steps, s: doc.s }));
+      if (back.length > 35) back.shift();
+      forward = [];
+    }
+    function goHistory(from, to) {
+      if (!from.length) return;
+      to.push(copy({ steps: doc.steps, s: doc.s }));
+      Object.assign(doc, from.pop());
+      view = st().run ? "out" : "in";
+      newPath = [];
+      active = 0;
+      refresh();
+    }
+    function modify(fn) {
+      const next = copy(cfg());
+      fn(next);
+      if (JSON.stringify(next) === JSON.stringify(cfg())) return;
+      checkpoint();
+      Object.assign(st(), { cfg: next, run: 0, confirmed: false });
+      let lost = false;
+      for (let j = doc.s + 1; j < 4; j++) {
+        const old = doc.steps[j],
+          reset = blank(j, next.pts);
+        reset.stale = old.stale || !!old.run || !!old.confirmed;
+        if (reset.stale) lost = true;
+        reset.cfg.p = old.cfg.p;
+        doc.steps[j] = reset;
+      }
+      view = "in";
+      refresh();
+      if (lost) toast("下游结果已过期。可撤销，或从运行历史恢复。");
+    }
+    function execute(save = true) {
+      if (newPath.length) return toast("请先闭合多边形，或按 Esc 取消绘制");
+      if (doc.runs.length >= 5000) return toast("已达到演示的 5000 次运行上限");
+      try {
+        const s = doc.s,
+          par = parentId(s),
+          out = calc(s, cfg(), inputFor(s, cfg(), par));
+        if (save) checkpoint();
+        const id = doc.runs.push({ s, parent: par, cfg: copy(cfg()), time: new Date().toISOString() });
+        if (cache.size > 20) cache.clear();
+        cache.set(id, out);
+        Object.assign(st(), { run: id, confirmed: false, stale: false });
+        for (let j = s + 1; j < 4; j++)
+          if (doc.steps[j].run) {
+            doc.steps[j].run = 0;
+            doc.steps[j].confirmed = false;
+            doc.steps[j].stale = true;
+          }
+        view = "out";
+        if (save) {
+          refresh();
+          toast("SO" + (s + 1) + " 运行完成，请检查输出后确认");
+        }
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+    function accept() {
+      if (newPath.length) return toast("请先完成绘制或按 Esc 取消");
+      if (!st().run) return;
+      if (!st().confirmed) {
+        checkpoint();
+        st().confirmed = true;
+        if (doc.s < 3) {
+          const n = doc.steps[doc.s + 1];
+          n.cfg.pts = copy(cfg().pts);
+          n.cfg.patch = {};
+          n.stale = false;
+        }
+      }
+      if (doc.s < 3) {
+        jump(doc.s + 1);
+        toast("已继承上一步输出，可在此修改输入");
+      } else {
+        refresh();
+        toast("工程已完成。可保存工程或下载本步 CSV。");
+      }
+    }
+    function jump(s) {
+      if (s && !doc.steps[s - 1].confirmed) return;
+      doc.s = s;
+      view = st().run ? "out" : "in";
+      tool = "pick";
+      newPath = [];
+      tab = "points";
+      active = 0;
+      refresh();
+    }
+    function recall(id) {
+      checkpoint();
+      const k = rec(id).s;
+      doc.steps = names.map((_, i) => blank(i, originalROI));
+      while (id) {
+        const r = rec(id);
+        doc.steps[r.s] = { cfg: copy(r.cfg), run: id, confirmed: r.s < k, stale: false };
+        id = r.parent;
+      }
+      jump(k);
+      toast("已恢复当次运行和它的上游版本。请重新确认后继续。");
+    }
+    function validate(d) {
+      const int = (x, l, h) => Number.isInteger(x) && x >= l && x <= h,
+        ok = (b) => {
+          if (!b) throw Error("工程数据不完整或版本不兼容");
+        };
+      ok(
+        d.format === "suse-demo-1" &&
+          typeof d.name === "string" &&
+          typeof d.file === "string" &&
+          int(d.s, 0, 3) &&
+          d.image.length === 4 * Math.ceil(N / 3) &&
+          atob(d.image).length === N,
+      );
+      ok(Array.isArray(d.steps) && d.steps.length === 4 && Array.isArray(d.runs) && d.runs.length <= 5000);
+      const validCfg = (c, s) => {
+        ok(
+          Array.isArray(c.p) &&
+            c.p.length === 2 &&
+            c.p.every(
+              (v, i) =>
+                Number.isFinite(v) &&
+                v >= defs[s][i][1] &&
+                v <= defs[s][i][2] &&
+                (defs[s][i][3] < 1 || Number.isInteger(v)),
+            ),
+        );
+        ok(
+          Array.isArray(c.pts) &&
+            c.pts.length >= 3 &&
+            c.pts.length <= 256 &&
+            c.pts.every(
+              (t) => Array.isArray(t) && t.length === 2 && int(t[0], 0, W - 1) && int(t[1], 0, H - 1),
+            ),
+        );
+        ok(
+          c.patch &&
+            Object.entries(c.patch).every(
+              ([k, v]) => int(+k, 0, N - 1) && int(v, 0, 255) && (s < 2 || v === 0 || v === 255),
+            ),
+        );
+      };
+      d.runs.forEach((r, j) => {
+        ok(
+          int(r.s, 0, 3) &&
+            int(r.parent, 0, j) &&
+            (r.s === 0 ? !r.parent : d.runs[r.parent - 1]?.s === r.s - 1) &&
+            Number.isFinite(Date.parse(r.time)),
+        );
+        validCfg(r.cfg, r.s);
+      });
+      d.steps.forEach((t, i) => {
+        validCfg(t.cfg, i);
+        ok(int(t.run, 0, d.runs.length) && typeof t.confirmed === "boolean" && (!t.confirmed || t.run));
+        if (t.run) {
+          const r = d.runs[t.run - 1];
+          ok(
+            r.s === i &&
+              JSON.stringify(t.cfg) === JSON.stringify(r.cfg) &&
+              (!i || (d.steps[i - 1].confirmed && r.parent === d.steps[i - 1].run)),
+          );
+        }
+        if (i <= d.s && i) ok(d.steps[i - 1].confirmed);
+      });
+    }
+    function load(d) {
+      validate(d);
+      const old = doc,
+        oldRaw = raw;
+      try {
+        doc = d;
+        raw = unpack(d.image);
+        cache.clear();
+        doc.steps.forEach((t) => result(t.run));
+      } catch (e) {
+        doc = old;
+        raw = oldRaw;
+        cache.clear();
+        throw e;
+      }
+      back = [];
+      forward = [];
+      active = 0;
+      view = st().run ? "out" : "in";
+      tab = "points";
+    }
+    function exportFile(name, text, type) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type }));
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    }
+    $("save").onclick = () => exportFile(doc.name + ".json", JSON.stringify(doc), "application/json");
+    $("name").onchange = () => {
+      doc.name = $("name").value.trim() || "未命名工程";
+      store();
+    };
+    $("open").onclick = () => $("projectFile").click();
+    $("upload").onclick = () => $("photo").click();
+    function resetUI() {
+      newPath = [];
+      tool = "pick";
+      scale = 1;
+      dx = dy = 0;
+      refresh();
+    }
+    $("sample").onclick = () => {
+      if (confirm("用示例替换当前工程？未下载的暂存将被覆盖。")) {
+        fresh();
+        resetUI();
+      }
+    };
+    for (const key of ["projectFile", "photo"])
+      $(key).onchange = async (e) => {
+        const file = e.target.files[0];
+        e.target.value = "";
+        if (!file || !confirm("载入文件将替换当前暂存，确定继续？")) return;
+        try {
+          if (file.size > 32 * 1024 * 1024) throw Error("演示仅接受 32 MiB 以内的文件");
+          if (key === "projectFile") load(JSON.parse(await file.text()));
+          else {
+            const im = await createImageBitmap(file),
+              c = document.createElement("canvas");
+            c.width = W;
+            c.height = H;
+            const a = c.getContext("2d");
+            a.fillStyle = "white";
+            a.fillRect(0, 0, W, H);
+            a.drawImage(im, 0, 0, W, H);
+            im.close();
+            const buf = a.getImageData(0, 0, W, H).data;
+            fresh(
+              Uint8Array.from({ length: N }, (_, i) =>
+                Math.round(buf[i * 4] * 0.299 + buf[i * 4 + 1] * 0.587 + buf[i * 4 + 2] * 0.114),
+              ),
+              file.name,
+            );
+            doc.name = "图像检测 · 新工程";
+          }
+          resetUI();
+          toast("载入完成");
+        } catch (err) {
+          toast("载入失败，" + err.message);
+        }
+      };
+    $("csv").onclick = () => {
+      const out = result(st().run);
+      if (!out) return;
+      const rows = [
+        ["指标", "值"],
+        ...out.metrics,
+        [],
+        ["序号", "左", "上", "右", "下", "像素数"],
+        ...out.boxes.map((v, i) => [i + 1, ...v]),
+      ];
+      exportFile(
+        "SO" + (doc.s + 1) + "-V" + st().run + ".csv",
+        "\uFEFF" + rows.map((r) => r.join(",")).join("\r\n"),
+        "text/csv",
+      );
+    };
+    $("confirm").onclick = accept;
+    $("run").onclick = () => execute();
+    $("undo").onclick = () => goHistory(back, forward);
+    $("redo").onclick = () => goHistory(forward, back);
+    $("restore").onclick = () =>
+      modify((c) => Object.assign(c, blank(doc.s, doc.s ? rec(parentId(doc.s)).cfg.pts : originalROI).cfg));
+    let input, out, base, frameIn, frameOut;
+    function frame(src, mask) {
+      const c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      const t = c.getContext("2d"),
+        d = t.createImageData(W, H);
+      for (let i = 0; i < N; i++) {
+        const n = i * 4,
+          v = src[i];
+        d.data[n] = d.data[n + 1] = d.data[n + 2] = v;
+        d.data[n + 3] = 255;
+        if (mask?.[i] && $("showMask").checked) {
+          d.data[n] = 255;
+          d.data[n + 1] = 100;
+          d.data[n + 2] = 65;
+        }
+      }
+      t.putImageData(d, 0, 0);
+      return c;
+    }
+    function prepare() {
+      input = inputFor(doc.s, cfg(), parentId(doc.s));
+      out = result(st().run);
+      base = doc.s ? result(doc.steps[0].run).data : raw;
+      frameIn = doc.s < 2 ? frame(input) : frame(base, input);
+      frameOut = !out ? null : doc.s ? frame(base, out.data) : frame(out.data);
+    }
+    const board = $("board"),
+      g = board.getContext("2d");
+    let scale = 1,
+      dx = 0,
+      dy = 0,
+      cw,
+      ch,
+      factor,
+      left,
+      originY,
+      newPath = [],
+      drag = null,
+      space = false;
+    function path(pts, close = true) {
+      g.beginPath();
+      pts.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y)));
+      if (close) g.closePath();
+    }
+    function render() {
+      if (!frameIn) return;
+      const d = devicePixelRatio || 1;
+      cw = board.clientWidth;
+      ch = board.clientHeight;
+      if (!cw || !ch) return;
+      if (board.width !== Math.round(cw * d) || board.height !== Math.round(ch * d)) {
+        board.width = Math.round(cw * d);
+        board.height = Math.round(ch * d);
+      }
+      g.setTransform(d, 0, 0, d, 0, 0);
+      g.clearRect(0, 0, cw, ch);
+      factor = scale * Math.min(cw / W, ch / H);
+      dx = clamp(dx, -W * factor * 0.47, W * factor * 0.47);
+      dy = clamp(dy, -H * factor * 0.47, H * factor * 0.47);
+      left = (cw - W * factor) / 2 + dx;
+      originY = (ch - H * factor) / 2 + dy;
+      g.save();
+      g.translate(left, originY);
+      g.scale(factor, factor);
+      g.imageSmoothingEnabled = false;
+      const main = view === "out" && out ? frameOut : frameIn;
+      g.drawImage(main, 0, 0);
+      if (view === "both" && out) {
+        g.save();
+        g.beginPath();
+        g.rect(W / 2, 0, W / 2, H);
+        g.clip();
+        g.drawImage(frameOut, 0, 0);
+        g.restore();
+        g.fillStyle = "white";
+        g.fillRect(W / 2, 0, 1.5 / factor, H);
+      }
+      if ($("showGrid").checked && factor >= 7) {
+        g.beginPath();
+        for (let x = 0; x < W; x++) {
+          g.moveTo(x, 0);
+          g.lineTo(x, H);
+        }
+        for (let y = 0; y < H; y++) {
+          g.moveTo(0, y);
+          g.lineTo(W, y);
+        }
+        g.strokeStyle = "#ffffff4a";
+        g.lineWidth = 0.7 / factor;
+        g.stroke();
+      }
+      if (doc.s && view !== "in" && out && $("showMask").checked) {
+        g.save();
+        if (view === "both") {
+          g.beginPath();
+          g.rect(W / 2, 0, W / 2, H);
+          g.clip();
+        }
+        g.strokeStyle = "#ff996f";
+        g.lineWidth = 1.4 / factor;
+        for (const [x, y, r, b] of out.boxes.slice(0, 1000)) g.strokeRect(x - 3, y - 3, r - x + 7, b - y + 7);
+        g.restore();
+      }
+      if ($("showROI").checked) {
+        const pts = newPath.length ? newPath : drag?.pts || cfg().pts;
+        path(pts, !newPath.length);
+        if (!newPath.length) {
+          g.rect(0, 0, W, H);
+          g.fillStyle = "#04152b65";
+          g.fill("evenodd");
+        }
+        path(pts, !newPath.length);
+        g.lineWidth = 2 / factor;
+        g.strokeStyle = "#33f5d3";
+        g.stroke();
+        pts.forEach(([x, y], j) => {
+          g.beginPath();
+          g.arc(x, y, (active === j ? 6 : 4.5) / factor, 0, 7);
+          g.fillStyle = active === j ? "#19e6c7" : "white";
+          g.fill();
+          g.strokeStyle = "#00695c";
+          g.lineWidth = 1.8 / factor;
+          g.stroke();
+        });
+      }
+      g.restore();
+      $("zoom").textContent = Math.round(scale * 100) + "%";
+      $("caption").textContent =
+        view === "in"
+          ? doc.s >= 2
+            ? "输入掩膜 · 叠加显示"
+            : "输入灰度图"
+          : view === "both"
+            ? "左侧输入  /  右侧输出"
+            : (doc.s ? "缺陷标记 · 叠加显示" : "校正结果") + "  ·  V" + st().run;
+      $("toolText").textContent =
+        tool === "draw" ? "点选顶点 · 回车闭合" : tool === "move" ? "拖动画布" : "拖动顶点 · 点击取值";
+      board.style.cursor = tool === "move" || space ? "grab" : "crosshair";
+      position(cx, cy);
+    }
+    function position(x, y) {
+      const i = y * W + x;
+      $("position").textContent =
+        "X " + x + "   Y " + y + "  ·  输入 " + input[i] + (out ? "  →  输出 " + out.data[i] : "");
+    }
+    function zoom(by, x = cw / 2, y = ch / 2) {
+      const next = clamp(scale * by, 1, 32),
+        k = next / scale;
+      dx = (x - cw / 2) * (1 - k) + dx * k;
+      dy = (y - ch / 2) * (1 - k) + dy * k;
+      scale = next;
+      if (scale === 1) dx = dy = 0;
+      render();
+    }
+    $("plus").onclick = () => zoom(1.4);
+    $("minus").onclick = () => zoom(1 / 1.4);
+    $("fit").onclick = () => zoom(0);
+    board.onwheel = (e) => {
+      e.preventDefault();
+      zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.offsetX, e.offsetY);
+    };
+    function xy(e) {
+      return [
+        clamp(Math.round((e.offsetX - left) / factor), 0, W - 1),
+        clamp(Math.round((e.offsetY - originY) / factor), 0, H - 1),
+      ];
+    }
+    function chooseTool(k) {
+      tool = k;
+      newPath = [];
+      if (k === "draw") $("showROI").checked = true;
+      sync();
+      render();
+    }
+    for (const k of ["pick", "move", "draw"]) $(k).onclick = () => chooseTool(k);
+    function finish() {
+      if (newPath.length < 3) {
+        toast("至少需要 3 个不同的顶点");
+        return;
+      }
+      const pts = newPath;
+      newPath = [];
+      tool = "pick";
+      active = 0;
+      modify((c) => (c.pts = pts));
+      sync();
+      render();
+    }
+    board.onpointerdown = (e) => {
+      if (e.button !== 0) return;
+      const [x, y] = xy(e);
+      if (tool === "move" || space) drag = { x: e.clientX - dx, y: e.clientY - dy };
+      else if (tool === "draw") {
+        if (!newPath.length || Math.hypot(x - newPath.at(-1)[0], y - newPath.at(-1)[1]) > 1) {
+          if (newPath.length >= 256) return toast("最多 256 个顶点");
+          newPath.push([x, y]);
+        }
+        render();
+        return;
+      } else {
+        const index = cfg().pts.findIndex((p) => Math.hypot(p[0] - x, p[1] - y) * factor < 10);
+        if (index >= 0 && $("showROI").checked) {
+          active = index;
+          drag = { pts: copy(cfg().pts), index };
+          tab = "points";
+          sheet();
+          render();
+        } else {
+          cx = x;
+          cy = y;
+          tab = "pixels";
+          sheet();
+          position(x, y);
+          return;
+        }
+      }
+      board.setPointerCapture(e.pointerId);
+    };
+    board.ondblclick = () => {
+      if (tool === "draw") finish();
+    };
+    board.onpointermove = (e) => {
+      const [x, y] = xy(e);
+      if (drag) {
+        if (drag.pts) drag.pts[drag.index] = [x, y];
+        else {
+          dx = e.clientX - drag.x;
+          dy = e.clientY - drag.y;
+        }
+        render();
+      }
+      position(x, y);
+    };
+    board.onpointerup = () => {
+      const prev = drag;
+      drag = null;
+      if (prev?.pts) modify((c) => (c.pts = prev.pts));
+      render();
+    };
+    board.onpointercancel = () => {
+      drag = null;
+      render();
+    };
+    window.onkeydown = (e) => {
+      if (e.target.matches("input,summary")) return;
+      if (e.target.matches("button") && tool !== "draw") return;
+      if (e.key === "Escape") chooseTool("pick");
+      if (e.key === "Enter" && tool === "draw") finish();
+      if (e.code === "Space") {
+        e.preventDefault();
+        space = true;
+      }
+    };
+    window.onkeyup = (e) => {
+      if (e.code === "Space") space = false;
+    };
+    window.onblur = () => (space = false);
+    $("showMask").onchange = () => {
+      prepare();
+      render();
+    };
+    $("showGrid").onchange = $("showROI").onchange = render;
+    function sync() {
+      document.querySelectorAll("[data-v]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.v === view);
+        b.disabled = !out && b.dataset.v !== "in";
+      });
+      for (const k of ["pick", "move", "draw"]) $(k).classList.toggle("active", tool === k);
+      $("undo").disabled = !back.length;
+      $("redo").disabled = !forward.length;
+    }
+    function sheet() {
+      document
+        .querySelectorAll("[data-tab]")
+        .forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      ["dataROI", "dataInput", "dataResult", "dataHistory"].forEach((id, i) =>
+        $(id).classList.toggle("active", ["points", "pixels", "stats", "runs"][i] === tab),
+      );
+      let html = "",
+        note = "";
+      const grid = (head, rows, cls = "") =>
+        '<table class="' +
+        cls +
+        '"><thead><tr>' +
+        head.map((h) => "<th>" + h + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows.join("") +
+        "</tbody></table>";
+      const tr = (cells, sel = false) =>
+        '<tr class="' + (sel ? "sel" : "") + '">' + cells.map((v) => "<td>" + v + "</td>").join("") + "</tr>";
+      if (tab === "points") {
+        html = grid(
+          ["顶点", "X (px)", "Y (px)", "操作"],
+          cfg().pts.map((p, i) =>
+            tr(
+              [
+                '<button class="flat" data-locate="' + i + '">P' + (i + 1) + "</button>",
+                ...p.map(
+                  (v, k) =>
+                    '<input type="number" value="' +
+                    v +
+                    '" min="0" max="' +
+                    (k ? H - 1 : W - 1) +
+                    '" aria-label="P' +
+                    (i + 1) +
+                    (k ? " Y" : " X") +
+                    '" data-point="' +
+                    i +
+                    '" data-axis="' +
+                    k +
+                    '">',
+                ),
+                '<button class="flat" data-remove="' + i + '" title="删除顶点">' + icon("del") + "</button>",
+              ],
+              active === i,
+            ),
+          ),
+        );
+        note = "坐标以原图左上角为原点，X 向右、Y 向下。编辑坐标会同步更新图形。";
+      } else if (tab === "pixels") {
+        const x0 = clamp(cx - 2, 0, W - 5),
+          y0 = clamp(cy - 2, 0, H - 5),
+          idx = [0, 1, 2, 3, 4];
+        html = grid(
+          ["Y / X", ...idx.map((i) => x0 + i)],
+          idx.map(
+            (i) =>
+              "<tr><td>" +
+              (y0 + i) +
+              "</td>" +
+              idx
+                .map((j) => {
+                  const k = (y0 + i) * W + x0 + j;
+                  return (
+                    '<td class="' +
+                    (k === cy * W + cx ? "hit" : "") +
+                    '"><input type="number" aria-label="像素 ' +
+                    (x0 + j) +
+                    "," +
+                    (y0 + i) +
+                    '" data-pixel="' +
+                    k +
+                    '" min="0" max="255" value="' +
+                    input[k] +
+                    '"></td>'
+                  );
+                })
+                .join("") +
+              "</tr>",
+          ),
+          "px",
+        );
+        note =
+          "点击图像定位 5 × 5 邻域。" +
+          (doc.s < 2 ? "输入 0–255 灰度值。" : "掩膜仅接受 0 或 255。") +
+          " 当前修订 " +
+          Object.keys(cfg().patch).length +
+          " 个像素。";
+      } else if (tab === "runs") {
+        const rows = doc.runs
+          .map((r, i) => ({ r, id: i + 1 }))
+          .filter((a) => a.r.s === doc.s)
+          .reverse();
+        html = grid(
+          ["版本", "上游", "运行时间", "操作"],
+          rows.map(({ r, id }) =>
+            tr(
+              [
+                "V" + id,
+                r.parent ? "V" + r.parent : "原始图像",
+                new Date(r.time).toLocaleString("zh-CN", { hour12: false }),
+                '<button class="flat" data-recall="' + id + '">恢复</button>',
+              ],
+              id === st().run,
+            ),
+          ),
+        );
+        note = "恢复会切换到当次运行及其上游版本，其他运行记录仍保留。";
+      } else {
+        html = !out
+          ? '<div class="pad">请先执行本步计算。</div>'
+          : doc.s
+            ? grid(
+                ["编号", "左上角", "右下角", "面积 (px²)"],
+                out.boxes.slice(0, 300).map(([x, y, r, b, a], i) => tr([i + 1, x + ", " + y, r + ", " + b, a])),
+              )
+            : grid(
+                ["指标", "值"],
+                out.metrics.map((r) => tr(r)),
+              );
+        note = doc.s ? "按面积降序显示前 300 项。完整数据请下载 CSV。" : "统计范围为当前多边形内的像素。";
+      }
+      $("sheet").innerHTML = html;
+      $("note").textContent = note;
+    }
+    $("sheet").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const a = b.dataset;
+      if (a.recall) recall(+a.recall);
+      if (a.remove != null) {
+        if (cfg().pts.length <= 3) return toast("至少保留三个顶点");
+        active = 0;
+        modify((c) => c.pts.splice(+a.remove, 1));
+      }
+      if (a.locate != null) {
+        active = +a.locate;
+        [cx, cy] = cfg().pts[active];
+        sheet();
+        render();
+      }
+    };
+    $("sheet").onchange = (e) => {
+      const t = e.target,
+        v = t.valueAsNumber,
+        a = t.dataset;
+      if (
+        !Number.isInteger(v) ||
+        !t.validity.valid ||
+        (a.pixel != null && doc.s >= 2 && v !== 0 && v !== 255)
+      ) {
+        toast("无效数值，请检查允许范围");
+        sheet();
+        return;
+      }
+      const y = $("sheet").scrollTop;
+      if (a.point != null) {
+        active = +a.point;
+        modify((c) => (c.pts[active][+a.axis] = v));
+      }
+      if (a.pixel != null && v !== input[+a.pixel]) modify((c) => (c.patch[a.pixel] = v));
+      $("sheet").scrollTop = y;
+    };
+    function selectTab(t) {
+      tab = t;
+      sheet();
+    }
+    $("tabs").onclick = (e) => {
+      if (e.target.dataset.tab) selectTab(e.target.dataset.tab);
+    };
+    $("dataROI").onclick = () => {
+      $("showROI").checked = true;
+      chooseTool("pick");
+      selectTab("points");
+    };
+    $("dataInput").onclick = () => {
+      view = "in";
+      sync();
+      render();
+      selectTab("pixels");
+    };
+    $("dataResult").onclick = () => {
+      if (out) view = "out";
+      sync();
+      render();
+      selectTab("stats");
+    };
+    $("dataHistory").onclick = () => selectTab("runs");
+    $("views").onclick = (e) => {
+      if (e.target.dataset.v) {
+        view = e.target.dataset.v;
+        sync();
+        render();
+      }
+    };
+    $("flow").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (b) jump(+b.dataset.step);
+    };
+    function refresh() {
+      const s = doc.s,
+        c = cfg();
+      prepare();
+      $("name").value = doc.name;
+      $("file").textContent = doc.file;
+      $("flow").innerHTML = names
+        .map((n, i) => {
+          const t = doc.steps[i],
+            locked = i && !doc.steps[i - 1].confirmed;
+          return (
+            '<button data-step="' +
+            i +
+            '" class="' +
+            (i === s ? "current" : t.confirmed ? "ok" : "") +
+            '" ' +
+            (locked ? "disabled" : "") +
+            "><i>" +
+            (t.confirmed ? icon("check") : i + 1) +
+            "</i><span><b>" +
+            n +
+            "</b><small>SO" +
+            (i + 1) +
+            " · " +
+            (t.stale ? "已过期" : t.confirmed ? "已确认" : t.run ? "待确认" : locked ? "未就绪" : "编辑中") +
+            "</small></span></button>"
+          );
+        })
+        .join('<span class="rail"></span>');
+      $("source").textContent = "输入 · " + (s ? "继承 SO" + s + " / V" + parentId(s) : "原始数据");
+      $("outName").textContent = "SO" + (s + 1) + " 输出";
+      $("stage").textContent = names[s] + "参数";
+      $("state").className = "tag " + (out ? "green" : "gold");
+      $("state").textContent = st().confirmed ? "已确认" : out ? "待确认" : "编辑中";
+      $("guide").textContent = guides[s];
+      $("fields").innerHTML =
+        "<details open><summary>算法参数</summary>" +
+        defs[s]
+          .map(([n, lo, hi, step], i) => {
+            const attrs =
+              ' min="' +
+              lo +
+              '" max="' +
+              hi +
+              '" step="' +
+              step +
+              '" value="' +
+              c.p[i] +
+              '" data-param="' +
+              i +
+              '"';
+            return (
+              '<div class="bar field"><label for="p' +
+              i +
+              '">' +
+              n +
+              '</label><input id="p' +
+              i +
+              '" type="number"' +
+              attrs +
+              '></div><input type="range" aria-label="' +
+              n +
+              '滑块"' +
+              attrs +
+              ">"
+            );
+          })
+          .join("") +
+        "</details><details><summary>区域属性 · " +
+        c.pts.length +
+        ' 个顶点</summary><div class="bar field">覆盖面积 <code>' +
+        maskFor(c.pts).reduce((a, b) => a + b, 0) +
+        ' px²</code></div><div class="bar field">输入修订 <code>' +
+        Object.keys(c.patch).length +
+        " px</code></div></details>";
+      $("metrics").innerHTML = out
+        ? out.metrics.map(([k, v]) => "<div><small>" + k + "</small><b>" + v + "</b></div>").join("")
+        : '<small style="grid-column:span 2">执行后显示统计数据</small>';
+      $("status").textContent = !out
+        ? "请执行 SO" + (s + 1) + " 生成结果。"
+        : st().confirmed
+          ? s === 3
+            ? "全部步骤已确认，工程完成。"
+            : "已确认，可以进入下一步。"
+          : s === 0 && st().run === 1
+            ? "已预运行 SO1。请检查输出，或修改参数后重算。"
+            : "V" + st().run + " 已生成，请检查结果后确认。";
+      $("status").className = out ? "" : "warn";
+      $("csv").disabled = !out;
+      $("run").innerHTML = icon("run") + (out ? "重新执行" : "执行计算") + " · SO" + (s + 1);
+      $("confirm").disabled = !out || (s === 3 && st().confirmed);
+      $("confirm").innerHTML =
+        (s === 3
+          ? st().confirmed
+            ? "工程已完成"
+            : "确认并完成工程"
+          : st().confirmed
+            ? "进入下一步"
+            : "确认并下一步") + icon(s === 3 ? "check" : "next");
+      sync();
+      sheet();
+      render();
+      store();
+    }
+    $("fields").oninput = (e) => {
+      if (e.target.type === "range") $("p" + e.target.dataset.param).value = e.target.value;
+    };
+    $("fields").onchange = (e) => {
+      const t = e.target;
+      if (!t.validity.valid || !Number.isFinite(t.valueAsNumber)) {
+        toast("请检查参数范围和步长");
+        refresh();
+        return;
+      }
+      modify((c) => (c.p[+t.dataset.param] = t.valueAsNumber));
+    };
+    new ResizeObserver(render).observe(board);
+    try {
+      const saved = localStorage.getItem(KEY);
+      if (saved) load(JSON.parse(saved));
+      else fresh();
+    } catch {
+      fresh();
+      toast("无法读取本地暂存，已打开示例");
+    }
+    refresh();
+  </script>
+</html>
